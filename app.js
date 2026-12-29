@@ -234,9 +234,15 @@ reducedMotion.addEventListener("change", () => {
 const demoPlay = byId("demo-play");
 function playDemo() {
   demoVideo.focus({preventScroll:true});
-  demoVideo.play().catch(() => {});
+  demoVideo.play().catch(() => { demoVideo.controls = true; });
 }
+// Leave native controls available without JS and reveal them on first play.
 demoPlay.hidden = false;
+demoVideo.controls = false;
+demoVideo.addEventListener("click", () => {
+  if (!demoVideo.controls) playDemo();
+}, {once:true});
+demoVideo.addEventListener("play", () => { demoVideo.controls = true; }, {once:true});
 demoPlay.addEventListener("click", playDemo);
 const filmChapters = [...document.querySelectorAll(".film-chapters [data-start]")];
 for (const link of filmChapters) {
