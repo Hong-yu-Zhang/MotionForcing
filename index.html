@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="MotionForcing: Learning Action-Centric Futures for Generalist Robot Control">
+  <meta property="og:description" content="Which future should a robot learn to predict? MotionForcing learns from the trajectories of moving points in robot videos.">
+  <meta name="theme-color" content="#12151a">
+  <meta name="description" content="MotionForcing learns robot control by predicting how points move in video. It reaches 87.5% on LIBERO-Plus and 92.2% on RoboTwin 2.0.">
+  <title>MotionForcing — Learning Action-Centric Futures for Generalist Robot Control</title>
+  <link rel="preload" as="image" href="assets/teaser/cosmos-targets.webp?v=76202afa69e008d7">
+  <link rel="stylesheet" href="style.css?v=54f300ff">
+  <script src="assets/attention/replays.js?v=f346b716" defer></script>
+  <script src="assets/tracks/tracks.js?v=8015a360" defer></script>
+  <script src="benchmarks.js?v=708a3b4b" defer></script>
+  <script src="app.js?v=daea01d9" defer></script>
+  <script src="assets/gallery/gallery-data.js?v=b0486e14" defer></script>
+  <script src="gallery.js?v=bf09c05e" defer></script>
+</head>
+<body>
+<a class="skip" href="#demo">Skip to demos</a>
+<header class="site-header">
+  <div class="nav-wrap">
+    <a class="brand" href="#overview" aria-label="NVIDIA MotionForcing home">
+      <img src="assets/nvlogo2.png" alt="NVIDIA" width="1056" height="215">
+      <span class="brand-title">Motion<span>Forcing</span></span>
+    </a>
+    <nav aria-label="Page sections"><a href="#demo" aria-current="location">Demo</a><a href="#method">Method</a><a href="#results">Results</a><a href="#rollouts">Trials</a><a href="#training-targets">Ablations</a><a href="#attention">Attention</a></nav>
+  </div>
+  <div class="reading-progress" aria-hidden="true"><span></span></div>
+</header>
+<main>
+  <section id="overview" class="science-cover" aria-labelledby="title">
+    <div class="hero-layout">
+      <div class="hero-title">
+        <h1 id="title">MotionForcing</h1>
+        <p class="subtitle">Learning Action-Centric Futures<br>for Generalist Robot Control</p>
+        <p class="hero-thesis"><strong>What should a robot learn to predict about the future?</strong> MotionForcing learns from video without action labels. The policy predicts how the robot and the instructed object will move. The same features then guide its actions.</p>
+        <div class="edge-scores"><a href="#results" data-benchmark-link="libero"><b>87.5%</b> LIBERO-Plus</a><a href="#results" data-benchmark-link="robotwin"><b>92.2%</b> RoboTwin 2.0</a></div>
+      </div>
+      <figure class="hero-figure" aria-label="Overview of MotionForcing">
+        <div class="hero-switch" role="group" aria-label="Teaser chapters">
+          <button type="button" data-teaser="motionforcing" aria-pressed="true" aria-controls="teaser-canvas">MotionForcing</button>
+          <button type="button" data-teaser="paradigms" aria-pressed="false" aria-controls="teaser-canvas">Objectives</button>
+          <button type="button" data-teaser="grounded" aria-pressed="false" aria-controls="teaser-canvas">Tracks</button>
+          <button type="button" id="teaser-attention" data-teaser="attention" aria-pressed="false" aria-controls="teaser-canvas">Attention</button>
+        </div>
+        <h2 class="teaser-title" id="teaser-title">One grasp, three prediction targets</h2>
+        <div class="teaser-canvas" id="teaser-canvas" data-mode="motionforcing">
+          <div class="teaser-labels" id="teaser-labels"><span>Pixel-based future</span><span>Semantic future</span><span>MotionForcing</span></div>
+          <div class="teaser-panels"><video id="hero-video" width="1272" height="384" poster="assets/teaser/cosmos-targets.webp?v=76202afa69e008d7" muted playsinline preload="none" aria-label="One peach grasp shown as recorded RGB, a color projection of frozen V-JEPA 2 features, and motion-selected tracks."></video></div>
+        </div>
+        <figcaption>
+          <div class="teaser-footer"><p id="teaser-caption">The gripper reaches for the peach. The coral track shows when the peach begins to move with the gripper.</p><button class="icon-button" id="hero-toggle" type="button" aria-label="Play teaser sequence" hidden><span class="play-icon" aria-hidden="true"></span></button></div>
+          <div class="legend teaser-track-legend" id="teaser-track-legend"><span><i class="teal"></i>Other selected tracks</span><span><i class="coral"></i>Peach</span></div>
+          <div class="teaser-bottom"><label for="teaser-focus" id="teaser-focus-control" hidden>View <select id="teaser-focus"><option value="all">All panels</option></select></label><a href="#method" id="teaser-link">How we select tracks</a></div>
+        </figcaption>
+      </figure>
+      <div class="hero-meta">
+      <ul class="authors" aria-label="Authors">
+        <li>Hongyu Zhang<sup>1,2,*</sup></li><li>Duomin Wang<sup>1,†</sup></li><li>Guodong Lv<sup>2</sup></li><li>Yichen Liu<sup>2</sup></li><li>Kewei Zhang<sup>2</sup></li>
+        <li>Yufan Deng<sup>2</sup></li><li>Ruihua Zhang<sup>1</sup></li><li>Enze Xie<sup>1</sup></li><li>Daquan Zhou<sup>2,‡</sup></li>
+      </ul>
+      <p class="affiliations"><span><sup>1</sup>NVIDIA</span><span><sup>2</sup>Peking University</span></p>
+      <p class="author-notes"><span><sup>*</sup>This work was conducted during an internship at NVIDIA.</span><span><sup>†</sup>Project lead.</span><span><sup>‡</sup>Corresponding author.</span></p>
+      <p class="release-date">First internal release <time datetime="2026-11-28">2026-11-28</time></p>
+      </div>
+        <div class="resources"><a href="MotionForcing.pdf?v=73671100" class="paper-link">Paper <small>PDF</small></a><a href="#demo" id="watch-demo"><span class="play-icon" aria-hidden="true"></span> Watch demo</a><a href="#rollouts" id="browse-trials"><span class="play-icon" aria-hidden="true"></span> Robot trials</a></div>
+    </div>
+  </section>
+  <dialog id="film-dialog" aria-labelledby="film-title">
+    <div class="dialog-title"><strong id="film-title">Real-world trials</strong><form method="dialog"><button class="dismiss" type="submit">Close</button></form></div>
+    <video id="foreground-film" controls muted playsinline preload="none" aria-label="Folding a towel, tidying a desk and stacking cups"></video>
+    <p id="film-detail">Dual-arm Piper · recorded speed.</p>
+  </dialog>
+  <section id="demo" aria-labelledby="demo-title">
+    <div class="wrap film-wrap">
+      <div class="film-heading">
+        <h2 id="demo-title">Video demo</h2>
+        <p>2:45 · English audio and captions</p>
+      </div>
+      <div class="film-frame">
+        <video id="demo-video" controls playsinline tabindex="0" preload="none" width="1920" height="1080" src="assets/media/motionforcing-demo.mp4?v=c9b5a441" poster="assets/media/motionforcing-demo.webp?v=edc9d3db" aria-label="MotionForcing video demo with English narration and captions" aria-describedby="demo-timing">
+          <a href="assets/media/motionforcing-demo.mp4?v=c9b5a441">Download the demo</a>
+        </video>
+        <button id="demo-play" type="button" aria-label="Play video demo" aria-controls="demo-video" hidden><span class="play-icon" aria-hidden="true"></span></button>
+      </div>
+      <div class="film-chapters" role="group" aria-label="Video chapters">
+        <a href="assets/media/motionforcing-demo.mp4?v=c9b5a441#t=0.000" data-start="0.000" aria-current="true"><span>0:00</span>Prediction targets</a>
+        <a href="assets/media/motionforcing-demo.mp4?v=c9b5a441#t=26.334" data-start="26.334"><span>0:26</span>Object roles</a>
+        <a href="assets/media/motionforcing-demo.mp4?v=c9b5a441#t=40.709" data-start="40.709"><span>0:41</span>Policy training</a>
+        <a href="assets/media/motionforcing-demo.mp4?v=c9b5a441#t=61.334" data-start="61.334"><span>1:01</span>LIBERO-Plus</a>
+        <a href="assets/media/motionforcing-demo.mp4?v=c9b5a441#t=68.500" data-start="68.500"><span>1:08</span>RoboTwin 2.0</a>
+        <a href="assets/media/motionforcing-demo.mp4?v=c9b5a441#t=75.750" data-start="75.750"><span>1:16</span>Physical robot</a>
+        <a href="assets/media/motionforcing-demo.mp4?v=c9b5a441#t=88.125" data-start="88.125"><span>1:28</span>Ablations</a>
+        <a href="assets/media/motionforcing-demo.mp4?v=c9b5a441#t=104.000" data-start="104.000"><span>1:44</span>Video scaling</a>
+        <a href="assets/media/motionforcing-demo.mp4?v=c9b5a441#t=114.000" data-start="114.000"><span>1:54</span>Action supervision</a>
+        <a href="assets/media/motionforcing-demo.mp4?v=c9b5a441#t=128.000" data-start="128.000"><span>2:08</span>Meta-query attention</a>
+      </div>
+      <div class="film-downloads">
+        <span id="demo-timing">Physical robot (3×) · Timers count from the start of each trimmed clip.</span>
+        <a href="assets/media/motionforcing-demo.mp4?v=c9b5a441" download>Download video</a><a href="assets/media/motionforcing-demo.en.srt?v=e77646a0" download>English subtitles</a>
+      </div>
+      <details id="highlights" class="abstract"><summary>Read the abstract</summary>
+        <p>Which aspects of the future help a robot learn to act? Video lets us pretrain a policy without action labels, but the choice of prediction target matters. Future frames preserve details such as lighting and texture. Semantic features capture the objects in a scene but leave their motion implicit.</p>
+        <p>We call the trajectories of the robot and the object named in the instruction <em>action-centric futures</em>. MotionForcing selects tracks by their displacement in each video. A lightweight decoder predicts their motion from image tokens and learned meta-query states. We then discard the decoder and train the policy on robot demonstrations. The action expert reads those same meta-query states.</p>
+        <p>With a 2B vision–language model, MotionForcing reaches 87.5% success on LIBERO-Plus and 92.2% on RoboTwin 2.0. On LIBERO-Plus, it outperforms the strongest feature target, V-JEPA, by 1.8 percentage points and full-image trajectory supervision by 2.3 points.</p>
+        <p>On three real-world tasks with unfamiliar lighting, tablecloths and clutter, a variant that selects points using the instruction reaches 75.0% average success, compared with 46.7% for π0.5.</p>
+      </details>
+    </div>
+  </section>
+  <section id="method" class="wrap chapter">
+    <div class="chapter-head">
+      <h2>What makes a future useful for control?</h2>
+      <p>To place a peach in a basket, the gripper has to reach the fruit, close around it and carry it away. A future frame also records the light on the table. Semantic features identify the objects but leave their motion implicit. <strong>Point trajectories</strong> describe how the grasp unfolds.</p>
+    </div>
+    <div class="role-example">
+      <div><h3>One bowl, two roles</h3>
+        <p>The same object can move in one task and stay put in another. When the robot places a bowl on a plate, the bowl travels with the gripper. When it places cream cheese on the bowl, the bowl is the destination.</p>
+        <p>We call the future trajectories of the robot and the instructed object <strong>action-centric futures</strong>. The blue heatmaps show how the trained policy responds to the two instructions.</p>
+        <a href="#attention">Explore the attention maps <span aria-hidden="true">↓</span></a>
+      </div>
+      <figure><img src="assets/media/attention-bowl-ours.webp" alt="The bowl is the object to move" width="256" height="256" loading="lazy"><figcaption>Put the <strong>bowl</strong> on the plate.</figcaption></figure>
+      <figure><img src="assets/media/attention-cheese-ours.webp" alt="The cream cheese is the object to move and the bowl is its destination" width="256" height="256" loading="lazy"><figcaption>Put the cream cheese on the <strong>bowl</strong>.</figcaption></figure>
+    </div>
+    <div class="selection-intro"><h3>Selecting trajectories by motion</h3>
+      <p>With the camera fixed, the gripper and the object it carries tend to move farther than the background. We use that difference to select trajectories from a regular grid of points. In this grasp, <strong>34 of 256 points</strong> qualify.</p>
+    </div>
+    <figure class="motion-grid">
+      <div><span>First frame</span><span>256 query points</span><span>34 selected tracks</span></div>
+      <video controls muted playsinline preload="none" poster="assets/teaser/cosmos-tracks.webp?v=ccfa8b3df22076a9" src="assets/teaser/cosmos-tracks.mp4?v=ccfa8b3df22076a9" width="1272" height="384" aria-label="First frame of a grasp, the grid, and the trajectories selected by peak displacement"></video>
+      <figcaption>The decoder receives the full grid. Only visible displacements on the selected tracks contribute to the loss.</figcaption>
+    </figure>
+    <details class="target-steps selection-rule"><summary>How we select moving points</summary>
+      <p>The policy sees the first frame and the instruction. CoTracker3 follows a 16 × 16 grid through all 32 frames. At frames 10, 21 and 31, we measure how far each visible point has moved from its starting position. We select tracks whose peak displacement reaches or exceeds the mean among moving points.</p>
+    </details>
+    <details class="target-steps reference-tracks"><summary>Selecting points by instruction for physical trials</summary>
+    <section class="sample-gallery" id="track-gallery" aria-labelledby="track-heading">
+      <h3 id="track-heading" class="sr">Instruction-grounded point trajectories</h3>
+      <p class="gallery-lead">For physical trials, we select points on the robot (teal) and the object named in the instruction (coral). The object can be stationary at the start of the clip.</p>
+      <div class="sample-layout">
+        <figure class="sample-view track-view">
+          <div class="track-columns" aria-hidden="true"><span>Video</span><span>Point trajectories</span></div>
+          <video id="track-movie" width="1024" height="384" controls muted playsinline loading="lazy" preload="none" aria-label="Robot and instructed object trajectories"></video>
+          <figcaption><strong id="track-instruction"></strong></figcaption>
+        </figure>
+        <div class="sample-choices" id="track-choices" role="group" aria-label="Choose a trajectory example"></div>
+      </div>
+    </section>
+    <details class="target-steps"><summary>How we build the peach trajectories</summary>
+    <div class="target-explorer">
+      <div class="explorer-intro"><h3>Pick up the peach and place it into the basket</h3>
+        <div class="stage-list" role="group" aria-label="Choose a target construction stage">
+          <button type="button" data-stage="observation" aria-pressed="false"><img src="assets/media/method-observation.webp" loading="lazy" alt="">Observation</button>
+          <button type="button" data-stage="queries" aria-pressed="false"><img src="assets/media/method-queries.webp" loading="lazy" alt="">Grounded queries</button>
+          <button type="button" data-stage="tracks" aria-pressed="true"><img src="assets/media/method-tracks.webp" loading="lazy" alt="">Trajectory targets</button>
+        </div>
+      </div>
+      <figure class="method-figure"><div class="target-image"><img id="stage-image" loading="lazy" src="assets/media/method-tracks.webp" width="900" height="817" alt="Tracked point paths on the arm and peach"></div>
+        <figcaption><p id="stage-caption" aria-live="polite">CoTracker3 follows each selected point through the video.</p><div class="legend"><span><i class="teal"></i>Robot</span><span><i class="coral"></i>Instructed object</span></div><a class="track-source-link" href="assets/teaser/motionforcing.mp4">Watch the peach and its tracks</a></figcaption>
+      </figure>
+    </div>
+    </details>
+    </details>
+    <section class="pretraining-data" aria-labelledby="pretraining-data-title">
+      <div><h3 id="pretraining-data-title">Pretraining data</h3><p>The training clips pair an instruction with a robot demonstration. Point trajectories provide supervision without action labels.</p></div>
+      <div class="data-explorer"><div class="data-readout" aria-live="polite"><strong id="source-count">545,620</strong><span id="source-label">clips across eight datasets</span></div><div class="source-bar" aria-hidden="true"></div><div class="source-choices" role="group" aria-label="Inspect a pretraining data source"></div></div>
+    </section>
+    <div class="chapter-head policy-interface">
+      <h2>From motion prediction to robot control</h2>
+      <p>We add <strong>64 learned meta-queries</strong> to the image and instruction tokens. During pretraining, a decoder uses their states and the current image to predict point trajectories. We then remove the decoder and its connector and fine-tune the policy on robot demonstrations. The action expert reads the same meta-query states to generate actions.</p>
+    </div>
+    <div class="stage-explorer" data-policy-stage="pretrain">
+      <div class="stage-explorer-top"><span>Training stages</span><div class="stage-switch" role="group" aria-label="Choose a training stage"><button type="button" data-policy-stage="pretrain" aria-pressed="true">Video pretraining</button><button type="button" data-policy-stage="action" aria-pressed="false">Action training</button></div></div>
+      <div class="stage-pipeline">
+        <div class="stage-input"><span>Images + instruction</span><img src="assets/media/method-observation.webp" alt="A robot approaching the instructed peach" loading="lazy" width="900" height="817"></div>
+        <span class="stage-line" aria-hidden="true">→</span>
+        <div class="stage-policy"><span>Vision–language backbone</span><div class="transfer-tokens" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><span>…</span></div><strong>64 meta-query states</strong><small>The representation used for control</small></div>
+        <span class="stage-line stage-fork" aria-hidden="true">→</span>
+        <div class="stage-outputs"><div class="stage-output output-track"><strong>Track decoder</strong><span>Future point displacements</span><small id="decoder-status">Pretraining only</small></div><div class="stage-output output-action"><strong>Action expert</strong><span>Robot action chunks</span><small id="action-status">Frozen</small></div></div>
+      </div>
+      <p class="stage-explanation" id="policy-stage-note" aria-live="polite">The decoder uses image tokens and meta-query states to predict displacements at three future frames.</p>
+    </div>
+    <details id="architecture-detail" class="target-steps"><summary>Full model architecture</summary>
+    <figure class="architecture"><a href="assets/architecture-3b433f2d.png" aria-label="Open the full-resolution architecture diagram"><img src="assets/architecture-3b433f2d.png" loading="lazy" alt="During pretraining, the track decoder uses the first frame and the backbone’s meta-query states to predict motion. During action training, the action expert reads those same states." width="3000" height="1009"></a>
+      <figcaption><b>Training architecture</b><span>After video pretraining we remove the track decoder. The robot can act without tracking points or predicting future frames.</span><a href="assets/architecture-3b433f2d.png">Full resolution</a></figcaption></figure>
+    </details>
+  </section>
+  <section id="results" class="wrap chapter">
+    <div class="chapter-head"><h2>Generalization to new scenes</h2><p>In simulation, we use motion-selected tracks with Cosmos3-Edge. LIBERO-Plus tests seven perturbations and RoboTwin 2.0 tests two-arm coordination. For physical trials, we select points using the instruction and vary the lighting, tablecloths and clutter.</p></div>
+    <div class="stats" aria-label="MotionForcing average success rates">
+      <a href="#benchmark-comparisons" data-benchmark-link="libero"><b>87.5<small>%</small></b><span>LIBERO-Plus</span><em>Seven perturbation types</em></a>
+      <a href="#benchmark-comparisons" data-benchmark-link="robotwin"><b>92.2<small>%</small></b><span>RoboTwin 2.0</span><em>50 bimanual tasks</em></a>
+      <a href="#benchmark-comparisons" data-benchmark-link="realworld"><b>75.0<small>%</small></b><span>Real-world manipulation</span><em>Changed scenes · 45 of 60 trials</em></a>
+    </div>
+    <div class="benchmark-nav" id="benchmark-comparisons"><div class="switches" role="group" aria-label="Choose a benchmark"><button type="button" data-result="libero" aria-pressed="true">LIBERO-Plus</button><button type="button" data-result="robotwin" aria-pressed="false">RoboTwin 2.0</button><button type="button" data-result="realworld" aria-pressed="false">Real world</button></div><div class="chart-controls"><label for="breakdown">Measure <select id="breakdown"><option>Average</option></select></label></div></div>
+    <div class="result-grid"><div class="result-description"><h3 id="chart-title">Robustness to perturbations</h3><p id="chart-note">Success rates averaged over the seven LIBERO-Plus perturbation dimensions.</p></div>
+      <div class="chart" role="group" aria-labelledby="chart-title"><p id="chart-unit">Average success rate (%)</p><div id="bars" aria-live="polite"></div><div class="scale" aria-hidden="true"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div><button type="button" id="toggle-policies" aria-controls="bars" hidden></button></div>
+    </div>
+    <details id="score-details" class="result-table"><summary>Success rates by condition</summary><div class="table-scroll" tabindex="0" role="region" aria-label="Per-condition success rates"><table id="score-table"></table></div></details>
+    <div id="real-task-results" class="result-table" hidden>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Real-world successes by task">
+        <table id="real-task-table" class="real-table"></table>
+      </div>
+      <p class="real-result-link"><a href="#rollouts">Watch real-world trials</a></p>
+    </div>
+
+  </section>
+  <section id="rollouts" class="demo-section">
+    <div class="wrap chapter">
+      <div class="chapter-head"><h2>Robot trials</h2><p>Folding a towel requires both arms to stay in sync. Stacking cups requires precise placement. Across three tasks, the dual-arm robot succeeds in 53 of 60 trials in familiar scenes and 45 of 60 after the scene changes.</p></div>
+      <div class="trial-jumps" role="navigation" aria-label="Trial collections"><a href="#realworld-rollouts">Real world <span>03</span></a><a href="#robotwin-rollouts">RoboTwin 2.0 <span>10</span></a><a href="#libero-rollouts">LIBERO-Plus <span>10</span></a></div>
+
+      <section class="trial-collection" id="realworld-rollouts" aria-labelledby="realworld-gallery-title">
+        <div class="collection-heading"><div><span class="collection-label">Physical robot</span><h3 id="realworld-gallery-title">Real world</h3><p>We recorded the instruction-grounded policy on a dual-arm Piper. These trials and the attention maps below use a separate reference backbone.</p></div><button class="preview-toggle" type="button" data-previews="realworld" aria-pressed="true">Pause previews</button></div>
+        <div class="trial-grid real-trial-grid" id="realworld-grid" role="list" aria-label="Real-world trials"></div>
+        <details class="real-comparison"><summary>Compare with V-JEPA and π0.5</summary>
+          <p class="comparison-intro" id="trial-timing">These changed-scene trials play at 3× speed. Each timer counts seconds from the start of its trimmed clip. “Episode ended at” marks the end of that clip. Figures 4(c) and S8–S10 in the paper count from the start of each original recording.</p>
+          <div class="comparison-tabs" role="group" aria-label="Choose a real-world comparison"><button type="button" data-task="tidy" aria-pressed="true">Clear the desk</button><button type="button" data-task="towel" aria-pressed="false">Fold the towel</button><button type="button" data-task="cups" aria-pressed="false">Stack the cups</button></div>
+      <figure class="rollout">
+        <div class="viewer">
+          <div class="viewer-head"><span id="task-instruction">Tidy up the crumpled papers and pens on the desk.</span><label id="policy-control">View <select id="policy-view"><option value="all">All policies</option><option value="0">π0.5</option><option value="1">V-JEPA features</option><option value="2">MotionForcing</option></select></label></div>
+          <div id="video-window"><video id="trial" controls playsinline loading="lazy" preload="none" width="1600" height="360" src="assets/media/tidy.mp4" poster="assets/media/tidy.webp" aria-label="Three out-of-domain desk-tidying trials" aria-describedby="trial-timing"></video></div>
+          <div class="transport" id="transport" hidden><button id="trial-play" class="icon-button" type="button" aria-label="Play trial"><span class="play-icon" aria-hidden="true"></span></button><label class="sr" for="scrub">Trial playback position</label><input id="scrub" type="range" min="0" max="32" value="0" step="0.05"><output id="clock" for="scrub">0:00 / 0:32</output><span id="trial-speed">3× playback</span></div>
+        </div>
+        <figcaption><p id="trial-caption" aria-live="polite">MotionForcing clears the desk. The other two policies leave markers behind.</p><p class="counts" id="trial-counts"><b>Successes in 20 trials</b><span>π0.5 <strong>10</strong></span><span>V-JEPA <strong>11</strong></span><span>MotionForcing <strong>15</strong></span></p></figcaption>
+      </figure>
+        </details>
+      </section>
+
+      <details class="simulation-examples"><summary>More trials in simulation <span>20 videos</span></summary>
+      <p id="simulation-recording-note">The clips below come from separate runs with full-image tracks. The reported benchmark scores use motion-selected tracks.</p>
+      <section class="trial-collection" id="robotwin-rollouts" aria-labelledby="robotwin-gallery-title">
+        <div class="collection-heading"><div><span class="collection-label">Simulation · Full-image tracks</span><h3 id="robotwin-gallery-title">RoboTwin 2.0</h3><p>Multi-object coordination, object orientation and contact-rich placement.</p></div><button class="preview-toggle" type="button" data-previews="robotwin" aria-pressed="true">Pause previews</button></div>
+        <div class="trial-grid" id="robotwin-grid" role="list" aria-label="RoboTwin trials"></div>
+      </section>
+
+      <section class="trial-collection" id="libero-rollouts" aria-labelledby="libero-gallery-title">
+        <div class="collection-heading"><div><span class="collection-label">Simulation · Full-image tracks</span><h3 id="libero-gallery-title">LIBERO-Plus</h3><p>Multi-step instructions, multiple objects and confined placements in perturbed scenes.</p></div><button class="preview-toggle" type="button" data-previews="libero" aria-pressed="true">Pause previews</button></div>
+        <div class="trial-grid" id="libero-grid" role="list" aria-label="LIBERO-Plus trials"></div>
+      </section>
+      </details>
+    </div>
+  </section>
+  <dialog id="rollout-dialog" aria-labelledby="rollout-dialog-title" aria-describedby="rollout-dialog-description">
+    <div class="rollout-dialog-top"><div><span id="rollout-dialog-bench"></span><h3 id="rollout-dialog-title"></h3></div><form method="dialog"><button class="dismiss" type="submit" aria-label="Close trial">Close</button></form></div>
+    <video id="expanded-rollout" controls muted playsinline preload="none"></video>
+    <div class="rollout-dialog-bottom"><p id="rollout-dialog-description"></p><div class="rollout-browse"><button type="button" id="previous-rollout" aria-label="Previous trial">←</button><span id="rollout-position" aria-live="polite"></span><button type="button" id="next-rollout" aria-label="Next trial">→</button><a id="rollout-original" href="#" target="_blank" rel="noopener">Open video ↗</a></div></div>
+  </dialog>
+  <section id="training-targets" class="wrap chapter" aria-labelledby="target-result-title">
+    <div class="target-results">
+      <div>
+        <h2 id="target-result-title">Which future best supports control?</h2>
+        <p>We keep the backbone and action interface fixed and vary the pretraining target. On LIBERO-Plus, V-JEPA is the strongest feature target at <strong>85.7%</strong>. Predicting trajectories across the full image gives <strong>85.2%</strong>.</p>
+        <p>On the same grid, selecting tracks by how far they move brings success to <strong>87.5%</strong>.</p>
+        <div class="target-gains" aria-label="Absolute improvements in LIBERO-Plus success">
+          <div><strong>+2.3 <small>pts</small></strong><span>Over full-image tracks</span><small>Effect of motion selection</small></div>
+          <div><strong>+1.8 <small>pts</small></strong><span>Over V-JEPA</span><small>Strongest feature target</small></div>
+        </div>
+      </div>
+      <table class="target-table">
+        <caption>LIBERO-Plus · average task success</caption>
+        <thead><tr><th scope="col">Pretraining target</th><th scope="col">Success</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">No video pretraining</th><td>83.3%</td></tr>
+          <tr><th scope="row">Future appearance (VAE)</th><td>84.1%</td></tr>
+          <tr><th scope="row">DINO features</th><td>85.5%</td></tr>
+          <tr><th scope="row">V-JEPA features</th><td>85.7%</td></tr>
+          <tr><th scope="row">Full-image tracks</th><td>85.2%</td></tr>
+          <tr class="ours"><th scope="row">MotionForcing</th><td>87.5%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <details class="result-table edge-details"><summary>Success by pretraining target and perturbation</summary>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="LIBERO-Plus pretraining comparison"><table><thead><tr><th scope="col">Target</th><th scope="col">Camera</th><th scope="col">Robot</th><th scope="col">Language</th><th scope="col">Lighting</th><th scope="col">Background</th><th scope="col">Noise</th><th scope="col">Layout</th><th scope="col">Mean</th></tr></thead><tbody><tr><th scope="row">No video pretraining</th><td>75.2</td><td>61.9</td><td>88.1</td><td>93.2</td><td>89.9</td><td>90.5</td><td>84.4</td><td>83.3</td></tr>
+<tr><th scope="row">Future appearance (VAE)</th><td>73.8</td><td>65.4</td><td>90.5</td><td>92.6</td><td>86.3</td><td>93.8</td><td>86.2</td><td>84.1</td></tr>
+<tr><th scope="row">DINO features</th><td>78.4</td><td>66.8</td><td>89.2</td><td>94.2</td><td>92.7</td><td>92.6</td><td>84.5</td><td>85.5</td></tr>
+<tr><th scope="row">V-JEPA features</th><td>75.6</td><td>68.3</td><td><b>91.2</b></td><td>94.7</td><td>91.4</td><td>92.4</td><td><b>86.6</b></td><td>85.7</td></tr>
+<tr><th scope="row">Full-image tracks</th><td>77.3</td><td>68.4</td><td>89.6</td><td>92.4</td><td>92.5</td><td>92.8</td><td>83.6</td><td>85.2</td></tr>
+<tr class="ours"><th scope="row">MotionForcing</th><td><b>80.9</b></td><td><b>70.5</b></td><td>89.0</td><td><b>96.2</b></td><td><b>95.0</b></td><td><b>95.5</b></td><td>85.1</td><td><b>87.5</b></td></tr>
+</tbody></table></div>
+      <p>The mean gives each perturbation equal weight. MotionForcing improves camera robustness by 5.3 percentage points over V-JEPA, which leads on language and layout.</p>
+    </details>
+  </section>
+  <section id="data-scale" class="wrap chapter" aria-labelledby="scale-heading">
+    <div class="scale-heading">
+      <h2 id="scale-heading">Pretraining data and supervision</h2>
+      <label hidden>LIBERO-Plus
+        <select id="scale-metric" aria-label="Choose a LIBERO-Plus success metric">
+          <option value="7">Mean success</option>
+          <option value="0">Camera viewpoint</option>
+          <option value="1">Robot initial state</option>
+          <option value="2">Language</option>
+          <option value="3">Lighting</option>
+          <option value="4">Background</option>
+          <option value="5">Sensor noise</option>
+          <option value="6">Object layout</option>
+        </select>
+      </label>
+    </div>
+    <div class="scale-grid">
+      <div>
+        <h3>Scaling video pretraining</h3>
+        <p id="scale-finding" aria-live="polite">Mean success on LIBERO-Plus rises from 83.3% without video pretraining to 87.5% with 2,500 hours of video. The largest gain is under changes in the robot’s initial state.</p>
+        <figure class="hours-figure" hidden>
+          <div id="hours-curve" role="img"></div>
+          <figcaption>Hours of pretraining video</figcaption>
+        </figure>
+      </div>
+      <div>
+        <h3>Video vs. action supervision</h3>
+        <p id="matched-data">For this comparison alone, both methods use the same 2,500 hours of real-robot demonstrations from a separate collection. Only supervised fine-tuning uses action labels during pretraining.</p>
+        <dl class="matched-scores">
+          <div><dt>Supervised fine-tuning <small>With recorded actions</small></dt><dd id="sft-score">86.1%</dd></div>
+          <div><dt>MotionForcing <small>Video without action labels</small></dt><dd id="video-score">85.6%</dd></div>
+        </dl>
+        <p class="matched-note" id="matched-finding" aria-live="polite">MotionForcing trails supervised fine-tuning by 0.5 points on average. It leads by 3.0 points on robot initial state and 1.4 points on sensor noise.</p>
+      </div>
+    </div>
+    <details class="result-table edge-details">
+      <summary>Success by data volume, supervision and perturbation</summary>
+      <div class="table-scroll" role="region" tabindex="0" aria-label="Video data scaling">
+        <table><caption>Video data scaling</caption><thead><tr><th scope="col">Pretraining</th><th scope="col">Hours</th><th scope="col">Camera</th><th scope="col">Robot</th><th scope="col">Language</th><th scope="col">Lighting</th><th scope="col">Background</th><th scope="col">Noise</th><th scope="col">Layout</th><th scope="col">Mean</th></tr></thead>
+        <tbody><tr data-series="baseline"><th scope="row">No video pretraining</th><td>0</td><td>75.2</td><td>61.9</td><td>88.1</td><td>93.2</td><td>89.9</td><td>90.5</td><td>84.4</td><td>83.3</td></tr><tr data-series="scale_500"><th scope="row">MotionForcing</th><td>500</td><td>74.8</td><td>65.4</td><td>90.2</td><td>93.4</td><td>91.8</td><td>92.4</td><td>83.5</td><td>84.5</td></tr><tr data-series="scale_1000"><th scope="row">MotionForcing</th><td>1,000</td><td>77.6</td><td>66.5</td><td>89.5</td><td>94.8</td><td>93.2</td><td>91.8</td><td>86.2</td><td>85.7</td></tr><tr data-series="scale_2500"><th scope="row">MotionForcing</th><td>2,500</td><td>80.9</td><td>70.5</td><td>89.0</td><td>96.2</td><td>95.0</td><td>95.5</td><td>85.1</td><td>87.5</td></tr></tbody></table></div>
+      <div class="table-scroll" role="region" tabindex="0" aria-label="Supervision on the same real-robot demonstrations">
+        <table><caption>Supervision on the same real-robot demonstrations</caption><thead><tr><th scope="col">Pretraining</th><th scope="col">Hours</th><th scope="col">Camera</th><th scope="col">Robot</th><th scope="col">Language</th><th scope="col">Lighting</th><th scope="col">Background</th><th scope="col">Noise</th><th scope="col">Layout</th><th scope="col">Mean</th></tr></thead>
+        <tbody><tr data-series="sft_2500"><th scope="row">Robot actions (SFT)</th><td>2,500</td><td>82.6</td><td>65.4</td><td>88.6</td><td>94.5</td><td>92.6</td><td>92.2</td><td>86.5</td><td>86.1</td></tr><tr data-series="video_2500"><th scope="row">Video (MotionForcing)</th><td>2,500</td><td>80.9</td><td>68.4</td><td>87.2</td><td>93.6</td><td>91.8</td><td>93.6</td><td>83.4</td><td>85.6</td></tr></tbody></table></div>
+      <p>All entries are success rates (%) on LIBERO-Plus. The mean gives equal weight to the seven perturbations.</p>
+    </details>
+  </section>
+  <section id="attention" class="dark-section"><div class="wrap chapter">
+    <div class="chapter-head"><h2>What do the meta-queries learn?</h2>
+      <p>The action expert reads the same meta-query states that supported motion prediction. After we remove the track decoder, which parts of the image do the queries attend to as the robot acts?</p>
+    </div>
+    <figure id="metaquery-diagram" class="metaquery-diagram" aria-labelledby="metaquery-caption">
+      <div class="query-flow">
+        <div class="query-input">
+          <h3>Visual observation</h3>
+          <img src="assets/media/metaquery-observation.webp" width="256" height="256" loading="lazy" alt="Recorded tabletop observation with a bowl, plate and bottle">
+          <p class="query-instruction">“Put the bowl on the plate.”</p>
+        </div>
+        <span class="query-connector" aria-hidden="true">→</span>
+        <div class="query-backbone">
+          <div class="query-core">
+          <p class="query-model-label">Vision–language backbone</p>
+          <div class="query-states">
+            <div class="query-token-row" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><span>…</span></div>
+            <strong>Meta-query states</strong>
+            <span>64 learned tokens</span>
+          </div>
+          </div>
+          <div class="query-branches">
+            <div><b>Track decoder</b><span>Future motion supervision</span><small>Video pretraining</small></div>
+            <div><b>Action expert</b><span>Action generation</span><small>Action training &amp; deployment</small></div>
+          </div>
+        </div>
+        <div class="query-readout"><span>Attention <br>readout</span><i aria-hidden="true">⇢</i></div>
+        <div class="query-output">
+          <h3>Spatial attention</h3>
+          <img src="assets/media/attention-bowl-ours.webp" width="512" height="512" loading="lazy" alt="Measured meta-query attention over the same recorded image, concentrated on the instructed bowl">
+          <p>Cyan shows attention to image regions.</p>
+        </div>
+      </div>
+      <figcaption id="metaquery-caption">We map attention from the meta-queries back to image patches. A region’s attention lift is its share of attention divided by its share of image area. Uniform attention gives a lift of 1.</figcaption>
+    </figure>
+    <div class="swap-heading"><h3>Instruction-conditioned object attention</h3>
+      <p>We compare two policies on the reference backbone using identical LIBERO observations. MotionForcing learned to predict full-image tracks during video pretraining. The VAE probe learned to predict future features during action training.</p>
+      <p>With the image fixed, change the instruction. The bowl can be the object to pick up or the destination for the cream cheese.</p></div>
+    <div class="attention-workbench">
+      <div class="probe-controls"><h3>Instruction</h3><div class="prompt-switch" role="group" aria-label="Choose an instruction">
+        <button type="button" data-prompt="bowl" aria-pressed="true">Put the bowl on the plate</button><button type="button" data-prompt="cheese" aria-pressed="false">Put the cream cheese on the bowl</button><button type="button" data-prompt="bottle" aria-pressed="false">Put the wine bottle on the rack</button></div>
+        <p class="probe-note">For each object, we compare instructions that name it as the object to move with those that omit it. Across 50 images and ten instructions, the mean increase in attention lift is <b>2.60</b> for MotionForcing and <b>0.62</b> for VAE.</p>
+      </div>
+      <figure class="heatmaps"><div class="heatmap-pair">
+        <div><b>VAE-feature probe</b><img id="map-vae" loading="lazy" src="assets/media/attention-bowl-vae.webp" width="512" height="512" alt="VAE-feature policy attention for the bowl instruction"></div>
+        <div><b>MotionForcing</b><img id="map-ours" loading="lazy" src="assets/media/attention-bowl-ours.webp" width="512" height="512" alt="MotionForcing probe attention for the bowl instruction"></div>
+      </div><figcaption class="legend"><span><i class="cyan"></i>Attention</span><span><i class="coral"></i>Instructed object</span><span><i class="amber"></i>Destination</span></figcaption></figure>
+    </div>
+    <div class="swap-heading"><h3>Anticipatory destination attention</h3>
+      <p>In the shelf example, MotionForcing attends to the plate before the bowl moves. Across 102 episodes with a measurable destination, attention to the destination during transport averages <b>4.16×</b> the uniform baseline for MotionForcing and <b>1.56×</b> for VAE.</p></div>
+    <div class="case-rail" id="case-rail" role="group" aria-label="Choose an action"></div>
+    <div class="replay">
+      <figure><video id="replay-video" controls playsinline loading="lazy" preload="none" aria-label="Recorded rollout with synchronized attention maps"></video>
+        <figcaption><p id="replay-observation" aria-live="polite"></p><div id="replay-seeks" role="group" aria-label="Jump to a moment in the demonstration"></div></figcaption>
+      </figure>
+    </div>
+    <details class="probe-details"><summary>Attention measurement and comparison setup</summary>
+      <p>We average the attention from meta-query tokens to current-image tokens across queries, heads and layers 8–27, normalize over the current image, and map the weights onto its spatial grid.</p>
+      <p>The maps use a shared color scale. The VAE probe learned only during action training. The VAE model in the <a href="#training-targets">pretraining comparison</a> had an additional video pretraining stage.</p>
+      <p>For instruction swaps, we pair each of 50 initial LIBERO-Goal images with all ten instructions. For destination attention, we exclude patches that overlap the robot or the object being moved. This leaves 102 of 105 successful recordings with a measurable destination during transport.</p>
+      <p>The white dotted line traces the gripper’s remaining path. The plot shows destination lift, and the caption reports its mean over the indicated phase. Playback runs at half speed. “Motion onset” marks the first sampled object displacement over 1 cm.</p>
+    </details>
+  </div></section>
+  <section id="citation" class="citation-section"><div class="wrap citation">
+    <h2>Citation</h2>
+    <div class="citation-code"><div><span>Preprint</span><button id="copy-citation" type="button" hidden>Copy BibTeX</button><span class="sr" role="status" id="copy-status"></span></div>
+<pre><code id="bibtex">@misc{zhang2026motionforcing,
+  title  = {{MotionForcing}: Learning Action-Centric Futures for Generalist Robot Control},
+  author = {Zhang, Hongyu and Wang, Duomin and Lv, Guodong and Liu, Yichen and Zhang, Kewei and Deng, Yufan and Zhang, Ruihua and Xie, Enze and Zhou, Daquan},
+  year   = {2026},
+  note   = {Preprint}
+}</code></pre>
+    </div>
+  </div></section>
+</main>
+<footer class="wrap footer"><span>MotionForcing</span><span>NVIDIA · Peking University</span><a href="#overview">Back to top ↑</a></footer>
+</body>
+</html>
