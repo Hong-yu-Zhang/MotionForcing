@@ -804,6 +804,17 @@ nav a[aria-current]::after { background:var(--leaf); }
 #watch-demo { color:white; background:var(--pine); border-color:var(--pine); }
 .resources a:hover { color:var(--stem); background:#f5faef; border-color:#81ae37; }
 #watch-demo:hover { background:#24423c; }
+.pending-releases,.pending-resource,.resource-name { display:flex; align-items:center; justify-content:center; }
+.pending-releases { gap:10px; }
+.pending-resource { height:42px; gap:10px; padding:0 13px 0 16px; border:1px solid var(--line); border-radius:24px; background:#fafbf9; color:#53635d; font-size:.93rem; font-weight:600; white-space:nowrap; }
+.resource-name { gap:7px; }
+.availability { padding:4px 9px; border-radius:20px; color:#446c00; background:#eaf4d9; font-size:.77rem; font-weight:650; line-height:1.2; }
+.availability sup,#review-notice sup { font-weight:650; color:var(--stem); line-height:0; }
+.availability sup { margin-left:2px; }
+#review-notice { margin:9px auto 0; color:#53635d; font-size:.85rem; line-height:1.45; text-wrap:balance; }
+@media(max-width:1150px) {
+  .pending-releases { flex-basis:100%; }
+}
 
 /* Keep the selector in place as each film loads. */
 .hero-figure { margin-top:clamp(25px,2.2vw,36px); text-align:left; }
@@ -879,6 +890,12 @@ h2[data-number]::before { content:attr(data-number); display:block; color:var(--
   .author-notes { font-size:.75rem; gap:1px 15px; text-wrap:balance; }
   .resources { display:grid; grid-template-columns:1fr 1fr; max-width:355px; gap:7px; margin-top:15px; }
   .resources a { height:39px; font-size:.85rem; padding:0 6px; }
+  .pending-releases { grid-column:1/-1; display:grid; grid-template-columns:1fr 1fr; gap:7px; }
+  .pending-resource { flex-direction:column; gap:3px; height:56px; padding:0; border-radius:17px; font-size:.83rem; }
+  .resource-name { gap:5px; }
+  .resource-name svg { width:16px; height:16px; }
+  .availability { font-size:.7rem; padding:2px 9px; }
+  #review-notice { font-size:.77rem; max-width:355px; margin-top:7px; }
   .hero-switch { padding:3px; gap:1px; }
   .hero-switch button { font-size:clamp(.71rem,3.25vw,.89rem); min-height:36px; padding-inline:3px; }
   .teaser-heading { margin-bottom:10px; }
