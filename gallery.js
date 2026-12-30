@@ -180,7 +180,7 @@
   });
 
   // Dataset counts from the supplementary pretraining-data breakdown.
-  const sources = [["AgiBot World",165992],["RoboMIND",74694],["RoboCOIN",72173],["Galaxea",82632],["BridgeData V2",74994],["DROID",47425],["ActionNet",24164],["RDT",3546]];
+  const sources = [["AgiBot World",691255],["RoboMIND",139969],["RoboCOIN",130679],["Galaxea",82632],["BridgeData V2",74994],["DROID",47425],["ActionNet",24164],["RDT",3546]];
   const total = sources.reduce((sum,source) => sum + source[1],0);
   const sourceBar = document.querySelector(".source-bar");
   const sourceChoices = document.querySelector(".source-choices");
@@ -200,7 +200,7 @@
       for (const b of sourceChoices.children) b.setAttribute("aria-pressed",String(b === button));
       segments.forEach((el,j) => el.style.opacity = i === -1 || i === j ? "1" : ".2");
       document.getElementById("source-count").textContent = source[1].toLocaleString("en-US");
-      document.getElementById("source-label").textContent = i === -1 ? "clips across eight datasets" : "clips from " + source[0] + " · " + (100*source[1]/total).toFixed(1) + "% of pretraining data";
+      document.getElementById("source-label").textContent = i === -1 ? "clips across eight datasets" : "clips from " + source[0] + " · " + (100*source[1]/total).toFixed(1) + "% of our collection";
     });
     sourceChoices.append(button);
   }
