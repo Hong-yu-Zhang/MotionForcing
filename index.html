@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="MotionForcing: Learning Action-Centric Futures for Generalist Robot Control">
+  <meta property="og:title" content="MotionForcing: Predicting Action-Centric Futures for Robust Robot Manipulation">
   <meta property="og:description" content="Which future should a robot learn to predict? MotionForcing learns from the trajectories of moving points in robot videos.">
   <meta name="theme-color" content="#ffffff">
   <meta name="description" content="MotionForcing learns robot control by predicting how points move in video. It reaches 87.5% on LIBERO-Plus and 92.2% on RoboTwin 2.0.">
-  <title>MotionForcing — Learning Action-Centric Futures for Generalist Robot Control</title>
+  <title>MotionForcing: Predicting Action-Centric Futures for Robust Robot Manipulation</title>
   <link rel="preload" as="image" href="assets/teaser/cosmos-targets.webp?v=76202afa69e008d7">
   <link rel="stylesheet" href="style.css?v=7b183f3b">
   <script src="assets/attention/replays.js?v=f346b716" defer></script>
@@ -67,7 +67,7 @@
           <g color="#18735b" transform="translate(1440 254) rotate(180)"><use href="#cover-lines"/><use href="#cover-points"/></g>
         </svg>
         <h1 id="title">Motion<span>Forcing</span></h1>
-        <p class="subtitle">Learning Action-Centric Futures<br> for Generalist Robot Control</p>
+        <p class="subtitle">Predicting Action-Centric Futures<br> for Robust Robot Manipulation</p>
       </div>
       <div class="hero-meta">
         <ul class="authors" aria-label="Authors">
@@ -78,7 +78,7 @@
         <p class="author-notes"><span><sup>*</sup>This work was conducted during an internship at NVIDIA.</span><span><sup>†</sup>Project lead.</span><span><sup>‡</sup>Corresponding author.</span></p>
       </div>
       <div class="resources">
-        <a href="MotionForcing.pdf?v=89427bd7" class="paper-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8ZM14 3v5h5M9 12h6m-6 4h5"/></svg>Paper PDF</a>
+        <a href="MotionForcing.pdf?v=b47da3fc" class="paper-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8ZM14 3v5h5M9 12h6m-6 4h5"/></svg>Paper PDF</a>
         <a href="#demo" id="watch-demo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m10 8.5 5.5 3.5-5.5 3.5Z" fill="currentColor" stroke="none"/></svg>Watch demo</a>
         <a href="#rollouts" id="browse-trials"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg>Robot trials</a>
         <a href="#citation"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H5v14h4M15 5h4v14h-4M10 9h4m-4 4h4"/></svg>BibTeX</a>
@@ -134,7 +134,7 @@
       </div>
       <p class="hero-thesis"><strong>The gripper moves first. The peach follows.</strong> MotionForcing learns to predict both trajectories from video without action labels. The policy then uses those same features to guide the robot’s actions.</p>
       <div class="film-frame">
-        <video id="demo-video" controls playsinline tabindex="0" preload="none" width="1920" height="1080" src="assets/media/motionforcing-demo.mp4?v=fc2a33a6" poster="assets/media/motionforcing-demo.webp?v=71cf902e" aria-label="MotionForcing video demo with English narration and captions" aria-describedby="demo-timing">
+        <video id="demo-video" controls playsinline tabindex="0" preload="none" width="1920" height="1080" src="assets/media/motionforcing-demo.mp4?v=fc2a33a6" poster="assets/media/motionforcing-demo.webp?v=6ce8a023" aria-label="MotionForcing video demo with English narration and captions" aria-describedby="demo-timing">
           <a href="assets/media/motionforcing-demo.mp4?v=fc2a33a6">Download the demo</a>
         </video>
         <button id="demo-play" type="button" aria-label="Play video demo" aria-controls="demo-video" hidden><span class="play-icon" aria-hidden="true"></span></button>
@@ -449,7 +449,7 @@
     <h2 data-number="08">Citation</h2>
     <div class="citation-code"><div><span>Preprint</span><button id="copy-citation" type="button" hidden>Copy BibTeX</button><span class="sr" role="status" id="copy-status"></span></div>
 <pre><code id="bibtex">@misc{zhang2026motionforcing,
-  title  = {{MotionForcing}: Learning Action-Centric Futures for Generalist Robot Control},
+  title  = {{MotionForcing}: Predicting Action-Centric Futures for Robust Robot Manipulation},
   author = {Zhang, Frank and Wang, Duomin and Lv, Guodong and Liu, Yichen and Zhang, Kewei and Deng, Yufan and Zhang, Ruihua and Xie, Enze and Zhou, Daquan},
   year   = {2026},
   note   = {Preprint}
