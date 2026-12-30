@@ -62,7 +62,7 @@ const teasers = {
     caption: "Before the grasp, MotionForcing highlights the bowl outlined in coral. The VAE hotspot starts on the tabletop beside the silver dish.",
     alt: "The same grasp in three panels. MotionForcing highlights the bowl on the cookie box while the VAE hotspot starts beside a different dish.",
     link: "assets/teaser/bowl-before-grasp-full.mp4", action: "Watch the full replay",
-    replayDetail: "Both probes see the same recorded grasp. In the four observations featured on the homepage, the bowl receives 1.75% of head-camera attention with VAE and 16.13% with the full-image MotionForcing probe."
+    replayDetail: "Both probes see the same recorded grasp. In the four observations featured on the homepage, the bowl receives 1.75% of head-camera attention with VAE and 16.13% with the MotionForcing probe."
   }
 };
 let teaserMode = "motionforcing";

@@ -14,7 +14,7 @@
   <script src="assets/attention/replays.js?v=f346b716" defer></script>
   <script src="assets/tracks/tracks.js?v=8015a360" defer></script>
   <script src="benchmarks.js?v=708a3b4b" defer></script>
-  <script src="app.js?v=52ea34ef" defer></script>
+  <script src="app.js?v=7e7d376a" defer></script>
   <script src="assets/gallery/gallery-data.js?v=b0486e14" defer></script>
   <script src="gallery.js?v=4a7cb168" defer></script>
 </head>
@@ -78,7 +78,7 @@
         <p class="author-notes"><span><sup>*</sup>This work was conducted during an internship at NVIDIA.</span><span><sup>†</sup>Project lead.</span><span><sup>‡</sup>Corresponding author.</span></p>
       </div>
       <div class="resources">
-        <a href="MotionForcing.pdf?v=c9e227c2" class="paper-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8ZM14 3v5h5M9 12h6m-6 4h5"/></svg>Paper PDF</a>
+        <a href="MotionForcing.pdf?v=89427bd7" class="paper-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8ZM14 3v5h5M9 12h6m-6 4h5"/></svg>Paper PDF</a>
         <a href="#demo" id="watch-demo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m10 8.5 5.5 3.5-5.5 3.5Z" fill="currentColor" stroke="none"/></svg>Watch demo</a>
         <a href="#rollouts" id="browse-trials"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg>Robot trials</a>
         <a href="#citation"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H5v14h4M15 5h4v14h-4M10 9h4m-4 4h4"/></svg>BibTeX</a>
@@ -283,14 +283,14 @@
       </section>
 
       <details class="simulation-examples"><summary>More trials in simulation <span>20 videos</span></summary>
-      <p id="simulation-recording-note">The clips below come from separate runs with full-image tracks. The reported benchmark scores use motion-selected tracks.</p>
+      <p id="simulation-recording-note">The clips below come from runs separate from the reported benchmark evaluations.</p>
       <section class="trial-collection" id="robotwin-rollouts" aria-labelledby="robotwin-gallery-title">
-        <div class="collection-heading"><div><span class="collection-label">Simulation · Full-image tracks</span><h3 id="robotwin-gallery-title">RoboTwin 2.0</h3><p>Multi-object coordination, object orientation and contact-rich placement.</p></div><button class="preview-toggle" type="button" data-previews="robotwin" aria-pressed="true">Pause previews</button></div>
+        <div class="collection-heading"><div><span class="collection-label">Simulation · Motion-selected tracks</span><h3 id="robotwin-gallery-title">RoboTwin 2.0</h3><p>Multi-object coordination, object orientation and contact-rich placement.</p></div><button class="preview-toggle" type="button" data-previews="robotwin" aria-pressed="true">Pause previews</button></div>
         <div class="trial-grid" id="robotwin-grid" role="list" aria-label="RoboTwin trials"></div>
       </section>
 
       <section class="trial-collection" id="libero-rollouts" aria-labelledby="libero-gallery-title">
-        <div class="collection-heading"><div><span class="collection-label">Simulation · Full-image tracks</span><h3 id="libero-gallery-title">LIBERO-Plus</h3><p>Multi-step instructions, multiple objects and confined placements in perturbed scenes.</p></div><button class="preview-toggle" type="button" data-previews="libero" aria-pressed="true">Pause previews</button></div>
+        <div class="collection-heading"><div><span class="collection-label">Simulation · Motion-selected tracks</span><h3 id="libero-gallery-title">LIBERO-Plus</h3><p>Multi-step instructions, multiple objects and confined placements in perturbed scenes.</p></div><button class="preview-toggle" type="button" data-previews="libero" aria-pressed="true">Pause previews</button></div>
         <div class="trial-grid" id="libero-grid" role="list" aria-label="LIBERO-Plus trials"></div>
       </section>
       </details>
@@ -418,7 +418,7 @@
       <figcaption id="metaquery-caption">We map attention from the meta-queries back to image patches. A region’s attention lift is its share of attention divided by its share of image area. Uniform attention gives a lift of 1.</figcaption>
     </figure>
     <div class="swap-heading"><h3>Instruction-conditioned object attention</h3>
-      <p>We compare two policies on the reference backbone using identical LIBERO observations. MotionForcing learned to predict full-image tracks during video pretraining. The VAE probe learned to predict future features during action training.</p>
+      <p>We compare two policies on the reference backbone using identical LIBERO observations. MotionForcing uses motion-selected trajectory supervision during video pretraining. The VAE probe learned to predict future features during action training.</p>
       <p>With the image fixed, change the instruction. The bowl can be the object to pick up or the destination for the cream cheese.</p></div>
     <div class="attention-workbench">
       <div class="probe-controls"><h3>Instruction</h3><div class="prompt-switch" role="group" aria-label="Choose an instruction">
