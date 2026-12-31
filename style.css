@@ -787,7 +787,7 @@ nav a[aria-current]::after { background:var(--leaf); }
 .cover-tracks { position:absolute; z-index:-1; left:50%; transform:translateX(-50%); top:-45px; width:min(100vw,2080px); height:clamp(200px,18.5vw,285px); pointer-events:none; mask-image:linear-gradient(to right,#000 10%,transparent 29% 71%,#000 90%); }
 .hero-title h1 { font-weight:820; letter-spacing:-.024em; font-size:clamp(3rem,6.75vw,5.8rem); line-height:1.04; }
 .hero-title h1 span { color:#669e00; }
-.hero-title .subtitle { font-weight:610; font-size:clamp(1.25rem,2.3vw,2.05rem); letter-spacing:-.033em; line-height:1.17; margin:12px auto 0; }
+.hero-title .subtitle { text-wrap:balance; font-weight:610; font-size:clamp(1.25rem,2.3vw,2.05rem); letter-spacing:-.033em; line-height:1.17; margin:12px auto 0; }
 .hero-meta { margin:21px auto 0; }
 .authors,.author-notes,.affiliations,.resources { display:flex; flex-wrap:wrap; justify-content:center; }
 .authors { list-style:none; margin:0 auto; padding:0; gap:4px 17px; max-width:40em; font-weight:535; font-size:clamp(1rem,1.4vw,1.16rem); line-height:1.35; letter-spacing:-.012em; }
